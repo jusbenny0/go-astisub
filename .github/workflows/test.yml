@@ -2,9 +2,12 @@ name: Test
 
 on:
   push:
-    branches: [ "master" ]
+    branches: [ "ci/**" ]
   pull_request:
     branches: [ "master" ]
+
+permissions:
+  contents: read
 
 jobs:
 
@@ -24,10 +27,5 @@ jobs:
     - name: Run tests
       run: go test -race -covermode atomic -coverprofile=covprofile ./...
 
-    - if: github.event_name != 'pull_request'
-      name: Send coverage
-      env:
-        COVERALLS_TOKEN: ${{ secrets.COVERALLS_TOKEN }}
-      run: |
-        go install github.com/mattn/goveralls@latest
-        goveralls -coverprofile=covprofile -service=github
+    - name: Vet
+      run: go vet ./...
